@@ -411,6 +411,427 @@ The map dump should include `/imports` and `/ipahome`, autofs should report
 
 ---
 
+# Replica Setup
+
+Paris was promoted from an enrolled client to a second IPA server in
+`LAB.OSOYALCE.COM` on 14 November 2026. Both servers provide LDAP, Kerberos,
+integrated DNS and CA services, so one can remain available while the other is patched
+and rebooted. Identity data, sudo rules and automount maps replicate between
+the servers.
+
+| Host | Address | Role |
+| --- | --- | --- |
+| `kermit.lab.osoyalce.com` | `192.168.0.176` | Existing IPA, DNS and CA server |
+| `paris.lab.osoyalce.com` | `192.168.0.27` | Replica with IPA, DNS and CA |
+| TekSavvy DNS forwarders | `206.248.154.22`, `206.248.154.170` | Resolve names outside the IPA zones |
+
+The replica does not duplicate Wintermute's NFS data. Home directories and
+`/imports/disk1` still depend on `wintermute.lab.osoyalce.com`; IPA replicates
+their mount definitions. Keep the existing `default` automount location and
+the existing `lab-admin` sudo rule.
+
+## Check Access and Replica Prerequisites
+
+Use the existing `codex` IPA account for SSH and its `lab-admin` membership
+for passwordless sudo. A Kerberos ticket must match the SSH login account.
+On Sally, obtain the ticket without putting its password on the command line:
+
+**Command:**
+
+```bash
+sudo -u codex kinit codex@LAB.OSOYALCE.COM
+sudo -u codex ssh codex@paris.lab.osoyalce.com
+sudo -n id -u
+```
+
+The last command should print `0`. An `admin` ticket can administer IPA and
+authenticate an SSH login as `admin`, but the documented `lab-admin` sudo
+grant belongs to `nadim` and `codex`. IPA administrative permissions and
+local Linux sudo permissions are separate.
+
+On Paris, check the hostname, installed version, address and clock:
+
+**Command:**
+
+```bash
+hostname -f
+ipa --version
+rpm -q freeipa-client freeipa-server freeipa-server-dns
+ip -brief -4 address show scope global
+chronyc tracking
+```
+
+Paris must resolve to `192.168.0.27`, use its fully qualified hostname, have
+a stable address, and have a synchronized clock. The replica's IPA version
+must be at least Kermit's version. Paris already has Fedora Server 45 and
+the `4.13.4-4.fc45` server packages. If the packages are absent on a future
+replica, install `freeipa-server-dns` before continuing.
+
+From an enrolled host with an IPA administrator ticket, inspect the existing
+server roles and DNS settings:
+
+**Command:**
+
+```bash
+kinit admin
+ipa server-find
+ipa server-role-find --server=kermit.lab.osoyalce.com
+ipa dnsserver-show kermit.lab.osoyalce.com
+ipa host-show paris.lab.osoyalce.com
+ipa dnsrecord-show lab.osoyalce.com. paris
+ipa dnsrecord-show 0.168.192.in-addr.arpa. 27
+```
+
+Kermit has enabled DNS and CA roles, no KRA role, and uses both upstream
+forwarders with forwarding policy `only`. This procedure matches those
+services. On Kermit, `sudo ipactl status` must show the configured services
+running before Paris is promoted.
+
+## Prepare DNS and Authorize Paris
+
+The earlier client-enrollment output recorded a short-name reverse-DNS
+warning. During replica preparation, Paris's A record was present but the
+`27` PTR record was missing from IPA's `0.168.192.in-addr.arpa.` zone.
+
+With an IPA administrator ticket, add the missing record once:
+
+**Command:**
+
+```bash
+ipa dnsrecord-add 0.168.192.in-addr.arpa. 27 \
+  --ptr-rec=paris.lab.osoyalce.com.
+```
+
+If a PTR already exists, inspect it and correct only the incorrect value
+instead of blindly recreating it. Verify forward and reverse resolution
+against Kermit directly:
+
+**Command:**
+
+```bash
+dig @192.168.0.176 +short paris.lab.osoyalce.com A
+dig @192.168.0.176 +short -x 192.168.0.27
+```
+
+The answers must include `192.168.0.27` and
+`paris.lab.osoyalce.com.` respectively. Authorize the enrolled Paris host
+for promotion through the existing `ipaservers` host group:
+
+**Command:**
+
+```bash
+ipa hostgroup-add-member ipaservers --hosts=paris.lab.osoyalce.com
+ipa hostgroup-show ipaservers
+```
+
+This lets the installer use Paris's existing host keytab. It avoids
+transferring a user's Kerberos cache or supplying an administrator password
+to an unattended installer.
+
+## Open the Replica's Firewall
+
+Run these commands on Paris. Its active LAN interface `enp3s0` uses the
+`FedoraServer` zone; check the active zone before reusing the procedure on
+another host.
+
+**Command:**
+
+```bash
+sudo firewall-cmd --get-active-zones
+sudo firewall-cmd --zone=FedoraServer \
+  --add-port={80,443,389,636,88,464,53}/tcp --permanent
+sudo firewall-cmd --zone=FedoraServer \
+  --add-port={88,464,53}/udp --permanent
+sudo firewall-cmd --reload
+sudo firewall-cmd --zone=FedoraServer --list-ports
+```
+
+These ports cover HTTP/HTTPS, LDAP/LDAPS, Kerberos and DNS. Paris continues
+to use its existing synchronized chrony client configuration.
+
+## Promote Paris with DNS and a CA
+
+On Paris, run the replica installer as root:
+
+**Command:**
+
+```bash
+sudo ipa-replica-install \
+  --server=kermit.lab.osoyalce.com \
+  --domain=lab.osoyalce.com \
+  --realm=LAB.OSOYALCE.COM \
+  --setup-ca \
+  --setup-dns \
+  --forwarder=206.248.154.22 \
+  --forwarder=206.248.154.170 \
+  --forward-policy=only \
+  --no-reverse \
+  --unattended
+```
+
+The reverse zone already exists, so `--no-reverse` reuses it without
+requesting a new zone. With this release, explicitly supplying the existing
+zone through `--reverse-zone` causes an existing-zone preflight failure.
+
+This promotes the existing client into the existing realm. DNS and CA are
+explicitly included so Paris can provide both services during Kermit's
+maintenance. Preserve the existing NTP configuration during client
+promotion; the replica installer does not accept changing it at that stage.
+
+Keep the installer's connection checks enabled. If it fails, inspect
+`/var/log/ipareplica-install.log` and the reported subsystem logs before
+retrying. A partial promotion requires inspection of both local state and
+the IPA topology; do not repeatedly rerun installation or uninstall an
+existing server without understanding which steps completed.
+
+This follows the supported [DNS-and-CA replica installation procedure](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/html/installing_identity_management/installing-an-idm-replica)
+and the [upstream replica installer manual](https://github.com/freeipa/freeipa/blob/master/install/tools/man/ipa-replica-install.1).
+
+## Verify Services and Replication
+
+On both servers, check service status:
+
+**Command:**
+
+```bash
+sudo ipactl status
+```
+
+With an IPA administrator ticket, inspect both servers and the two
+replication suffixes:
+
+**Command:**
+
+```bash
+ipa server-find
+ipa server-role-find --server=paris.lab.osoyalce.com
+ipa topologysegment-find domain
+ipa topologysegment-find ca
+ipa dnsserver-show paris.lab.osoyalce.com
+ipa config-show
+```
+
+Confirm that both servers appear, Paris has enabled DNS and CA roles, and
+both the domain and CA topologies connect Paris to Kermit. Record the CA
+renewal server shown by `ipa config-show`; that is a single designated role
+and does not move automatically with each reboot.
+
+Query each DNS server directly, using `192.168.0.176` and then
+`192.168.0.27` as the server address:
+
+**Command:**
+
+```bash
+dig @192.168.0.27 +short lab.osoyalce.com NS
+dig @192.168.0.27 +short _ldap._tcp.lab.osoyalce.com SRV
+dig @192.168.0.27 +short _kerberos._udp.lab.osoyalce.com SRV
+dig @192.168.0.27 +short -x 192.168.0.27
+dig @192.168.0.27 +short www.fedoraproject.org A
+```
+
+The NS and service records must advertise both servers. Verify the reverse
+record and external DNS forwarding through each server as well. Where a
+parent DNS zone delegates `lab.osoyalce.com`, update that delegation to
+include Paris.
+
+For deeper validation, install `freeipa-healthcheck` on both IPA servers
+and inspect `sudo ipa-healthcheck --failures-only`. Review the reported
+replication, certificate and DNS findings rather than treating running
+services alone as proof of healthy replication. See the [IPA Healthcheck documentation](https://www.freeipa.org/page/V4/Healthcheck).
+
+## Client Configuration Requirements
+
+Replica installation must be followed by client-side checks. Each realm
+client needs reachable DNS service and an IPA discovery path while either
+server is down.
+
+- Configure the client's persistent DNS settings with `192.168.0.176` and
+  `192.168.0.27`. Apply this through NetworkManager or the client's existing
+  network manager, and update DHCP-provided resolver settings where used.
+  Public upstream resolvers belong in the IPA servers' forwarding settings;
+  they cannot resolve the private realm as replacement client resolvers.
+- Inspect the client's `[domain/lab.osoyalce.com]` section in
+  `/etc/sssd/sssd.conf`. Preserve its other settings and ensure `ipa_server`
+  permits DNS discovery, for example
+  `ipa_server = _srv_, kermit.lab.osoyalce.com, paris.lab.osoyalce.com`.
+  A fixed list containing only Kermit prevents SSSD failover to Paris.
+- Check the client's Kerberos configuration for server pinning and verify
+  that it can discover or explicitly reach both KDCs. Check IPA CLI/API
+  server settings separately; a command pointed directly at Kermit does
+  not prove that SSSD failover is broken.
+- Keep the existing SSSD sudo and automount integration. The maps and
+  `lab-admin` policy are already realm data and must not be recreated on
+  Paris.
+
+Use `sudo sssctl config-check` where available after editing SSSD, then
+restart SSSD through the client's normal service management. Apply network
+changes with local console access or a method that preserves the existing
+SSH connection.
+
+### Persistent DNS with NetworkManager
+
+Bingo, Islands, Phoebe, Sally and Wintermute use NetworkManager, as do both
+IPA servers. Inspect the active connection and device, then substitute their names in these
+commands:
+
+**Command:**
+
+```bash
+nmcli connection show --active
+sudo nmcli connection modify "<connection-name>" \
+  ipv4.dns "192.168.0.176 192.168.0.27" \
+  ipv4.ignore-auto-dns yes \
+  +ipv4.dns-search lab.osoyalce.com \
+  ipv6.ignore-auto-dns yes
+sudo nmcli device reapply "<interface>"
+nmcli -f GENERAL.CONNECTION,IP4.DNS,IP6.DNS device show "<interface>"
+```
+
+For example, Sally's active connection is `CBN-BE8FC` on `wlp0s20f3`.
+`ignore-auto-dns` prevents DHCP or IPv6 router advertisements from adding
+external resolvers that cannot answer private realm queries. IPv6 itself
+remains enabled. Keep TekSavvy's upstream resolvers on the IPA DNS servers.
+
+NetworkManager writes the persistent connection profile; `device reapply`
+applies the DNS changes to the active device while retaining the connection.
+On the IPA servers, retain the installer's local systemd-resolved DNS
+configuration while updating the LAN connection profile.
+For Phoebe's systemd-resolved setup, use `resolvectl status` to inspect the
+actual per-link DNS servers. Its `/etc/resolv.conf` lists the local stub
+`127.0.0.53`, so that file alone cannot show whether both IPA servers are
+configured.
+
+Neuromancer uses dhcpcd through ifupdown instead. Configure both addresses
+persistently for `eno1` in `/etc/dhcpcd.conf`:
+
+**Configuration:**
+
+```text
+interface eno1
+static domain_name_servers=192.168.0.176 192.168.0.27
+static domain_search=lab.osoyalce.com
+```
+
+Inspect `/etc/resolv.conf.head` as well. On Neuromancer it contained only
+Kermit's address; it was backed up and removed so the interface's two
+resolvers appear once each. After saving the interface settings, reload
+dhcpcd's configuration and verify the generated DNS settings and address:
+
+**Command:**
+
+```bash
+sudo /usr/sbin/dhcpcd -n eno1
+cat /etc/resolv.conf
+ip -brief -4 address show dev eno1
+```
+
+The rebind reloads `/etc/dhcpcd.conf`; the rollout verified that Neuromancer
+retained its IPv4 address. Editing only `/etc/resolv.conf` does not persist
+across DHCP updates. Previous DNS settings for all eight hosts were backed
+up under `/var/backups/ipa-dns/` on each host.
+
+### SSSD, Kerberos and Central Policy
+
+The existing clients already have DNS service discovery enabled. A suitable
+SSSD domain setting is:
+
+**Configuration:**
+
+```ini
+[domain/lab.osoyalce.com]
+ipa_server = _srv_, kermit.lab.osoyalce.com, paris.lab.osoyalce.com
+```
+
+The existing `_srv_, kermit.lab.osoyalce.com` setting also discovers Paris
+once both servers are advertised in DNS. Preserve the remaining domain
+settings, including the IPA identity, access, sudo and automount providers.
+Continue to use `default` for automount maps and the central `lab-admin`
+sudo rule.
+
+For MIT Kerberos, verify this setting in `/etc/krb5.conf` and inspect any
+included configuration for a fixed, single-server KDC list:
+
+**Configuration:**
+
+```ini
+[libdefaults]
+dns_lookup_kdc = true
+```
+
+Client-to-server firewalls must permit DNS over UDP/TCP 53, Kerberos over
+UDP/TCP 88 and 464, LDAP over TCP 389 and HTTPS over TCP 443 to both hosts.
+Retain TCP 636 access where LDAPS is used, and the existing NFS access to
+Wintermute for homes and shares. Clients need access to their configured
+time sources so Kerberos clocks remain synchronized.
+
+### Verify Each Client
+
+From each client, check both DNS servers directly and inspect SSSD's domain
+status where `sssctl` is installed:
+
+**Command:**
+
+```bash
+dig @192.168.0.176 +short _ldap._tcp.lab.osoyalce.com SRV
+dig @192.168.0.27 +short _ldap._tcp.lab.osoyalce.com SRV
+dig @192.168.0.176 +short _kerberos._udp.lab.osoyalce.com SRV
+dig @192.168.0.27 +short _kerberos._udp.lab.osoyalce.com SRV
+sudo sssctl domain-status lab.osoyalce.com
+getent passwd codex
+getent group lab-admin
+sudo -n id -u
+```
+
+Both DNS servers must advertise both IPA hosts. Verify fresh Kerberos
+authentication, SSH, central sudo policy and uncached automount-map
+retrieval during the maintenance test below. A successful cached lookup
+while both servers are available is only a readiness check.
+
+See the [SSSD client failover procedure](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/html/tuning_performance_in_identity_management/failover-load-balancing-and-high-availability-in-idm)
+for DNS discovery and explicit primary/backup server behavior.
+
+## Deployment Verification
+
+The 14 November 2026 rollout verified running IPA services and CA status on
+both servers, successful domain and CA replication, and both servers in
+the authoritative DNS NS and service records. Forward and reverse DNS and
+external forwarding worked through both servers. Kermit remains the
+designated CA renewal server.
+
+All six enrolled clients, plus Paris and Kermit, now have persistent LAN
+DNS settings for `192.168.0.176` and `192.168.0.27`. The changes retained
+their IPv4 addresses. From Sally, a fresh host TGT and LDAP service ticket
+were obtained specifically from Paris's KDC; direct authenticated reads
+from Paris retrieved the `codex` identity, the `default` automount maps and
+the `lab-admin` sudo policy. Temporary test credentials were removed.
+
+A full user-login and service-outage failover test remains for the first
+maintenance window. Neither server was rebooted or deliberately taken
+offline during this rollout.
+
+## Verify Failover Before Staggering Reboots
+
+Schedule an initial maintenance test with console access to both servers.
+Start with both healthy, then take only Kermit's IPA services offline and
+test from a separate enrolled client:
+
+1. Query the realm and external DNS through Paris.
+2. Obtain a fresh user TGT with `kinit`; an existing ticket or an offline
+   cached login alone is insufficient evidence.
+3. Verify fresh identity/group and sudo-policy retrieval, SSH login, and
+   automount-map retrieval through the available server. Existing cached
+   entries and already mounted NFS shares can conceal a discovery failure.
+4. Restore Kermit, wait for services and replication to recover, and repeat
+   with Paris unavailable.
+
+After both directions pass, patch and reboot one server at a time. Wait
+for its DNS, IPA services, replication and client checks to pass before
+starting maintenance on the second server. Allow for client discovery and
+retry delays during failover; replication does not eliminate every brief
+connection delay.
+
+---
+
 # Reset a User's Password
 
 On an enrolled host, obtain an administrator ticket and reset the user's
@@ -472,7 +893,7 @@ explains the default requirement to change an administrator-set password.
 
 ---
 
-# Add a Fedora Machine to the FreeIPA Domain
+# Add a Fedora/Debian Machine to the FreeIPA Domain
 
 Run the installation commands in a root shell on Paris. The login test
 switches to the `nadim` account.
