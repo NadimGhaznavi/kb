@@ -1750,6 +1750,14 @@ check its supported options.
 
 --
 
+# Flush a Stale DNS Record
+
+The example below shows the `snake.osoyalce.com` record being flushed.
+
+```sh
+sudo rndc flushname snake.osoyalce.com
+```
+
 # Links
 
 - [Excellent CLI Reference](https://ipa.show/reference/)
