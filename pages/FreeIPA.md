@@ -1528,6 +1528,207 @@ sudo -n journalctl -u autofs --since '5 minutes ago' -n 50 --no-pager
 
 ---
 
+# Fix Automounts Missing After Boot
+
+This fix was applied to Neuromancer on December 6, 2026, running Debian 13.8,
+autofs 5.1.9 and SSSD 2.10.1. Both `/imports` and `/ipahome` were missing
+after boot even though `autofs.service` reported **active (running)**.
+Manually starting the service had restored access on an earlier occasion,
+but that recovery did not correct the startup dependencies.
+
+## Diagnose the SSSD Responder Race
+
+Inspect the service ordering, boot logs and actual kernel mounts:
+
+**Command:**
+
+```bash
+systemctl cat autofs.service sssd-autofs.socket sssd-autofs.service
+sudo journalctl -b -u autofs.service -u sssd.service \
+  -u sssd-autofs.socket -u sssd-autofs.service \
+  --no-pager -o short-monotonic
+findmnt -rn -t autofs,nfs,nfs4 -o TARGET,SOURCE,FSTYPE,OPTIONS
+```
+
+Neuromancer's boot log showed this sequence, in seconds since boot:
+
+**Example Output (Excerpt):**
+
+```text
+[7.557714] Started sssd.service
+[7.559574] Starting autofs.service
+[7.603549] setautomntent: lookup(sss): setautomntent: Connection refused
+[7.606290] Started autofs.service
+[7.617538] Listening on sssd-autofs.socket
+```
+
+The packaged autofs unit already had `After=sssd.service`. That was not
+enough: SSSD's autofs responder was **socket activated**, and its socket
+started concurrently with autofs after SSSD became ready. Autofs queried
+the socket before it was listening, missed the central master map, and
+remained running without the required mount roots.
+
+SSSD's IPA backend also started offline and became online about 26 seconds
+after boot. A ready SSSD process or listening socket does not, by itself,
+prove that the directory maps are available yet.
+
+## Order Autofs After the Responder Socket
+
+On this client, the responder is managed by `sssd-autofs.socket`, not by an
+`autofs` entry in SSSD's `services` setting. Preserve socket activation;
+do not also enable a second, directly managed responder.
+
+Create a systemd drop-in instead of editing the packaged service. Inspect
+existing drop-ins first and merge any local customizations if necessary.
+Back up the files you will change before proceeding.
+The following is the configuration installed on Neuromancer:
+
+**Command:**
+
+```bash
+sudo install -d -m 755 /etc/systemd/system/autofs.service.d
+sudo tee /etc/systemd/system/autofs.service.d/20-sssd-automount.conf >/dev/null <<'EOF'
+[Unit]
+Requires=sssd-autofs.socket
+After=sssd-autofs.socket
+PartOf=sssd.service sssd-autofs.socket
+StartLimitIntervalSec=0
+
+[Service]
+Restart=on-failure
+RestartSec=10s
+ExecStartPost=/usr/bin/findmnt --kernel --noheadings --mountpoint /imports --types autofs
+ExecStartPost=/usr/bin/findmnt --kernel --noheadings --mountpoint /ipahome --types autofs
+EOF
+```
+
+- `Requires` starts the socket dependency; `After` waits until it is ready
+  before starting autofs.
+- `PartOf` propagates SSSD and responder-socket stops/restarts to autofs.
+- The two `ExecStartPost` checks reject a falsely healthy startup if the
+  required kernel autofs roots are missing. They do **not** test remote NFS
+  availability or read/write access. Adapt the paths for other clients.
+- Failed validation or a daemon failure triggers a restart after 10 seconds.
+  Disabling the start-rate limit allows recovery attempts to continue during
+  an extended directory outage instead of leaving the service permanently
+  failed after a few attempts.
+
+In the existing `[ autofs ]` section of `/etc/autofs.conf`, set this once,
+replacing the commented/default setting rather than adding a duplicate:
+
+**Configuration:**
+
+```ini
+sss_master_map_wait = 30
+```
+
+This enables additional waiting/retries while SSSD initializes its maps.
+It is a retry-wait setting, **not** a universal 30-second startup limit.
+
+## Avoid the Separate IPv6 NFS Mount Stall
+
+After correcting the startup race, accessing the share exposed another
+problem. Mount attempts stalled on Wintermute's IPv6 addresses;
+`rpc.gssd` logged hostname-resolution failures, and a mount process waited
+in `gss_cred_init`. TCP port 2049 was reachable, so connectivity alone did
+not demonstrate a working NFS mount. An isolated IPv4/TCP mount succeeded
+immediately.
+
+Neuromancer therefore uses local IPv4/TCP transport defaults for the two
+existing FreeIPA maps:
+
+**Command:**
+
+```bash
+sudo tee /etc/auto.master.d/10-ipa-nfs-ipv4.autofs >/dev/null <<'EOF'
+# Local transport defaults; map entries remain managed in FreeIPA.
+/imports sss:auto.imports -fstype=nfs4,proto=tcp
+/ipahome sss:auto.ipahome -fstype=nfs4,proto=tcp
+EOF
+```
+
+This relies on `/etc/auto.master` including `+dir:/etc/auto.master.d`
+**before** `+auto.master`. The local entries take precedence over the later
+duplicate central root entries. `automount -m` may report those duplicates
+as ignored at runtime; the selected sources should still be
+`sss:auto.imports` and `sss:auto.ipahome`, with `proto=tcp` in their arguments.
+
+These are transport overrides, not copies of the share or wildcard map
+contents: keys and export paths remain centralized in FreeIPA. This is a
+host-local workaround, not a requirement for every IPA client. Shared DNS,
+NFS exports and system-wide IPv6 settings were not changed. The underlying
+IPv6/GSSD hostname-resolution problem was bypassed, not repaired globally.
+
+## Apply and Verify the Persistent Fix
+
+Restart autofs when applications can release the affected share and home-directory
+mounts; do not force-unmount busy filesystems to complete the procedure.
+
+**Command:**
+
+```bash
+sudo systemctl daemon-reload
+sudo systemd-analyze verify autofs.service
+sudo sssctl config-check
+sudo systemctl enable autofs.service sssd.service sssd-autofs.socket
+sudo systemctl restart autofs.service
+
+systemctl is-active autofs.service sssd.service sssd-autofs.socket
+systemctl is-enabled autofs.service sssd.service sssd-autofs.socket
+findmnt -rn -M /imports -t autofs -o TARGET,SOURCE,FSTYPE
+findmnt -rn -M /ipahome -t autofs -o TARGET,SOURCE,FSTYPE
+sudo timeout 20 automount -m
+timeout -k 5s 20s stat /imports/disk1 /ipahome/nadim /ipahome/codex
+findmnt -rn -t nfs,nfs4 -o TARGET,SOURCE,FSTYPE,OPTIONS
+```
+
+The roots must appear as autofs mounts, and accessing their keys must
+produce real NFS mounts. On Neuromancer, these negotiated NFSv4.2 with
+`rw`, `hard`, `sec=sys`, `proto=tcp` and Wintermute's IPv4 address
+`192.168.0.239`. A successful `automount -m` query alone is not proof that
+the running daemon loaded the roots or that an NFS mount works.
+
+Repeat the [home-directory access check](#verify-mounting-and-home-directory-access)
+as each real user, not just root. Temporary-file write/read/delete tests
+passed for both `nadim` and `codex` on Neuromancer.
+
+The following service-level checks were also completed:
+
+- **Cold responder start:** stopped autofs and the SSSD autofs
+  responder/socket, then started **only autofs**. Its dependency started
+  the socket first, and both required mount roots appeared.
+- **SSSD restart:** restarted SSSD and confirmed autofs restarted and
+  restored both roots automatically, without manually starting autofs.
+- **Recovery:** injected a one-time failing startup mount-root check.
+  Startup failed, then systemd retried successfully after 10 seconds.
+  The temporary runtime drop-in and marker file were removed afterward.
+
+After the transport override, share access took about 0.15 seconds and the
+two home-directory read/write checks each completed in under half a second.
+The final service state was `active/running` with `Result=success`.
+No reboot was performed; these were service-level startup/recovery tests,
+not a verified full reboot.
+
+## Neuromancer Backups and Rollback
+
+The original configuration, installed configuration copies, before/after
+logs, mount listings and recovery-test evidence are saved **on Neuromancer**
+under `/var/tmp/ops-neuromancer-autofs-20261206T140645Z`.
+
+To revert this incident's changes on Neuromancer:
+
+**Command:**
+
+```bash
+sudo /var/tmp/ops-neuromancer-autofs-20261206T140645Z/rollback.sh
+```
+
+The script restores the original `/etc/autofs.conf`, removes the new
+systemd drop-in and local IPv4/TCP master-map file, reloads systemd and
+restarts autofs. It reverts both the startup fix and the transport workaround.
+
+---
+
 # Managing Sudo Access with FreeIPA
 
 This procedure creates the `lab-admin` user group with `nadim` and `codex`
