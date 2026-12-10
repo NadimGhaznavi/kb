@@ -1901,6 +1901,39 @@ Other matching local or IPA sudo rules still apply.
 
 ---
 
+# Remove a Stale SSH Host Key
+
+After a rebuild, SSH may report `REMOTE HOST IDENTIFICATION HAS CHANGED`.
+If it names `KnownHostsCommand-HOSTNAME`, the old key comes from FreeIPA/SSSD,
+not a local file.
+
+On the connecting client (Sally), remove Islands' old keys and expire its cache:
+
+**Command:**
+
+```bash
+kinit admin
+ipa host-mod islands.lab.osoyalce.com --sshpubkey=''
+sudo /usr/sbin/sss_cache -d lab.osoyalce.com -h islands.lab.osoyalce.com
+```
+
+This removes all SSH host keys but preserves the host record and memberships.
+
+If SSH also names `~/.ssh/known_hosts`, remove its entries for the names you use:
+
+**Command:**
+
+```bash
+ssh-keygen -R islands
+ssh-keygen -R islands.lab.osoyalce.com
+ssh dan@islands
+```
+
+Verify the new fingerprint on Islands' console before accepting it. This cleanup
+does not publish the replacement keys to FreeIPA.
+
+---
+
 # Refreshing SSSD Caches
 
 Run `sss_cache` on the machine whose cached data needs refreshing, including
