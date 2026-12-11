@@ -35,9 +35,10 @@ This site is a personal knowledge base. It contains basic reference material tha
 
 ---
 
-# K8
+# Kubernetes
 
-* [Kubernetes]({% link pages/Kubernetes.md %}) - Container orchestration
+* [K3s]({% link pages/K3s.md %}) - Lightweight Kubernetes
+* [K8]({% link pages/Kubernetes.md %}) - Container orchestration
 * [Ceph]({% link pages/ceph.md %}) - Distributed Software Storage Solution
 * [Docker]({% link pages/Docker.md %}) - Container management
 * [Kubernetes Dashboard](https://github.com/kubernetes/dashboard?tab=readme-ov-file#installation)
