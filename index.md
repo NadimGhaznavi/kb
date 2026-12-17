@@ -35,9 +35,14 @@ This site is a personal knowledge base. It contains basic reference material tha
 
 ---
 
-# Kubernetes
+# K3s
 
 * [K3s]({% link pages/K3s.md %}) - Lightweight Kubernetes
+* [K3s Agents]({% link pages/K3s-Agents.md %})
+* [K3s Cheatsheet]({% link pages/K3s.md %})
+
+## K8
+
 * [K8]({% link pages/Kubernetes.md %}) - Container orchestration
 * [Ceph]({% link pages/ceph.md %}) - Distributed Software Storage Solution
 * [Docker]({% link pages/Docker.md %}) - Container management

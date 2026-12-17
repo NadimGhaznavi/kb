@@ -7,13 +7,18 @@ layout: single
 # K3s Operations
 
 Installed **11 December 2026**, pinned to **`v1.37.3+k3s1`**.
-All three hosts run K3s server + embedded etcd alongside [FreeIPA](FreeIPA.md).
+Islands, Paris and Kermit run K3s server + embedded etcd alongside [FreeIPA](FreeIPA.md).
+Wintermute and Neuromancer joined as agents on 12 December 2026.
+For worker install, scheduling checks, disk pressure and removal, use the
+[Debian worker runbook]({% link pages/K3s-Agents.md %}).
 
-| Host (`lab.osoyalce.com`) | IPv4 |
-| --- | --- |
-| islands | `192.168.0.122` |
-| paris | `192.168.0.101` |
-| kermit | `192.168.0.176` |
+| Host (`lab.osoyalce.com`) | IPv4 | K3s role |
+| --- | --- | --- |
+| islands | `192.168.0.122` | server / etcd |
+| paris | `192.168.0.101` | server / etcd |
+| kermit | `192.168.0.176` | server / etcd |
+| neuromancer | `192.168.0.106` | agent |
+| wintermute | `192.168.0.239` | agent |
 
 - Reserve these addresses in DHCP; Islands' reservation is unconfirmed.
 - API: any healthy host's FQDN, port `6443`; no VIP.
@@ -33,8 +38,9 @@ sudo k3s kubectl top nodes
 sudo k3s secrets-encrypt status
 ```
 
-Require three Ready servers, three CoreDNS replicas and matching encryption hashes.
-On **each** host:
+Require three Ready servers, two registered agents, three CoreDNS replicas and matching encryption hashes.
+Before admitting app pods, verify both agents are Ready **and** pressure-free using the worker runbook.
+On **each of the three FreeIPA/K3s servers**:
 
 ```bash
 systemctl is-active k3s firewalld sssd autofs
@@ -46,7 +52,7 @@ sudo ipa-healthcheck --source ipahealthcheck.ipa.topology --failures-only
 Replication/topology results: `[]`. Use the root-only local kubeconfig;
 IPA membership does not grant Kubernetes RBAC.
 
-## Install / Rebuild
+## Server Install / Rebuild
 
 **Fresh nodes only.** Check IPA, DNS, clock, disk space and network overlap first.
 Never overwrite an existing cluster configuration/database.
@@ -123,7 +129,9 @@ firewall-cmd --permanent --zone=trusted --add-source=10.43.0.0/16
 firewall-cmd --reload
 ```
 
-API: LAN-only. etcd/kubelet/VXLAN: node-only. NodePort ranges remain closed.
+API: LAN-only. etcd: server peers only. NodePort ranges remain closed.
+On a rebuilt server, also apply the two worker /32 rules for kubelet/VXLAN from
+[worker enrollment, step 2]({% link pages/K3s-Agents.md %}#worker-peer-rules).
 
 ### 3. Bootstrap Islands, Then Join Paris and Kermit
 
@@ -219,7 +227,7 @@ Verify all nodes and IPA before removing old data. Never reset for a routine res
 1. **One server at a time.** Snapshot/copy off-host; cordon/drain before OS maintenance.
 2. Upgrade: rerun the installer with an explicit supported `INSTALL_K3S_VERSION`; retain config.
 3. Verify node/API, CoreDNS, encryption and IPA; uncordon before the next server.
-4. Removal: drain/delete the node from a healthy peer, then run the target's
+4. **Server** removal: drain/delete the node from a healthy peer, then run the target's
    `/usr/local/bin/k3s-uninstall.sh`. Remove only K3s firewall/sysctl additions;
    preserve IPA configuration. Never stop two etcd members together.
 
