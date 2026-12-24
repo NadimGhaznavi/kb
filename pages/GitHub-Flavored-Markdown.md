@@ -1,7 +1,9 @@
 ---
 title: "GitHub Flavored Markdown"
-author_profile: true
-layout: single
+lang: en
+locale: en-US
+language_name: English
+translation_key: kb-github-flavored-markdown
 ---
 
 # Introduction and Scope

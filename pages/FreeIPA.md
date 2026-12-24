@@ -1,7 +1,9 @@
 ---
 title: "FreeIPA"
-author_profile: true
-layout: single
+lang: en
+locale: en-US
+language_name: English
+translation_key: kb-freeipa
 ---
 
 FreeIPA runs on Fedora as an installed component. Save yourself some grief and run Fedora if you're going to run FreeIPA. Setting up FreeIPA is a bit complicated. I found an excellent [YouTube tutorial](https://www.youtube.com/watch?v=8ywLsrBwqxA&t=1s) by Dave from [Browse Tech](https://www.youtube.com/@prowsetech) and based most of this documentation on the video.

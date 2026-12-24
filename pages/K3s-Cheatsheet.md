@@ -1,7 +1,9 @@
 ---
 title: "K3s Cheatsheet"
-author_profile: true
-layout: single
+lang: en
+locale: en-US
+language_name: English
+translation_key: kb-k3s-cheatsheet
 ---
 
 ## Check the cluster

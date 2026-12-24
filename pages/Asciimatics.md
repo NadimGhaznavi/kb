@@ -1,7 +1,9 @@
 ---
 title: "Asciimatics"
-author_profile: true
-layout: single
+lang: en
+locale: en-US
+language_name: English
+translation_key: kb-asciimatics
 ---
 
 # Introduction and Scope
@@ -10,7 +12,7 @@ This page outlines some notable features of the Asciimatics UI library.
 
 # Colour Codes for 256 Color Terminals
 
-![](/NadimGhaznavi/kb/blob/main/img/256_colour_codes.png)
+![Terminal colour codes]({{ '/img/256_colour_codes.png' | relative_url }})
 
 # Screen Class Text Attributes
 

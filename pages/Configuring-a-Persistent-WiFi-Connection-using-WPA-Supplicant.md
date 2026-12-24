@@ -1,7 +1,9 @@
 ---
 title: "Configuring a Persistent WiFi Connection using WPA Supplicant"
-author_profile: true
-layout: single
+lang: en
+locale: en-US
+language_name: English
+translation_key: kb-configuring-a-persistent-wifi-connection-using-wpa-supplicant
 ---
 
 Create a */etc/wpa_supplicant/wpa_supplicant.conf* file. If the *wpa_supplicant* directory doesn't exist it indicates that the WPA supplicant software is probably not installed. In this case, you can either install it or figure out what network configuraton services are already installed and use them instead (probably a better idea).

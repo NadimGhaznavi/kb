@@ -1,7 +1,9 @@
 ---
 title: "Enabling Huge Page Support in Grub"
-author_profile: true
-layout: single
+lang: en
+locale: en-US
+language_name: English
+translation_key: kb-enabling-huge-page-support-in-grub
 ---
 
 Edit the */etc/default/grub* configuration file and add the *transparent_hugepage=always* to the *GRUB_CMDLINE_LINUX_DEFAULT* line:

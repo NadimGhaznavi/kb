@@ -1,7 +1,9 @@
 ---
 title: "K3s agent enrollment"
-author_profile: true
-layout: single
+lang: en
+locale: en-US
+language_name: English
+translation_key: kb-k3s-agents
 ---
 
 # Join a production host as a K3s worker

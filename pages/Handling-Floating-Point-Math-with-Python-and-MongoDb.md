@@ -1,7 +1,9 @@
 ---
 title: "Handling Floating Point Math with Python and MongoDb"
-author_profile: true
-layout: single
+lang: en
+locale: en-US
+language_name: English
+translation_key: kb-handling-floating-point-math-with-python-and-mongodb
 ---
 
 ### Introduction and Scope 

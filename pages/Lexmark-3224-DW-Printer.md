@@ -1,7 +1,9 @@
 ---
 title: "Lexmark 3224 DW Printer"
-author_profile: true
-layout: single
+lang: en
+locale: en-US
+language_name: English
+translation_key: kb-lexmark-3224-dw-printer
 ---
 
 # Introduction and Scope

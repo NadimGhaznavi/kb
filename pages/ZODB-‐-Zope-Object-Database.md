@@ -1,7 +1,9 @@
 ---
 title: "ZODB ‐ Zope Object Database"
-author_profile: true
-layout: single
+lang: en
+locale: en-US
+language_name: English
+translation_key: kb-zodb-zope-object-database
 ---
 
 # Introduction and Scope

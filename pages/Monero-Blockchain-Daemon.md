@@ -1,7 +1,9 @@
 ---
 title: "Monero Blockchain Daemon"
-author_profile: true
-layout: single
+lang: en
+locale: en-US
+language_name: English
+translation_key: kb-monero-blockchain-daemon
 ---
 
 # Table of Contents

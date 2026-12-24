@@ -1,7 +1,9 @@
 ---
 title: "Sound"
-author_profile: true
-layout: single
+lang: en
+locale: en-US
+language_name: English
+translation_key: kb-sound
 description: Linux Sound Settings
 ---
 

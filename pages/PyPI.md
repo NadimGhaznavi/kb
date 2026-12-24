@@ -1,7 +1,9 @@
 ---
 title: "PyPI"
-author_profile: true
-layout: single
+lang: en
+locale: en-US
+language_name: English
+translation_key: kb-pypi
 description: The Python Package Index
 ---
 

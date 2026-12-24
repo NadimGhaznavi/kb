@@ -1,7 +1,9 @@
 ---
 title: "HP z440 Workstation"
-author_profile: true
-layout: single
+lang: en
+locale: en-US
+language_name: English
+translation_key: kb-hp-z440-workstation
 ---
 
 # Example boot strategy

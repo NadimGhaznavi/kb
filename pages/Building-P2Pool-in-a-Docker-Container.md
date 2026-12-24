@@ -1,7 +1,9 @@
 ---
 title: "Building P2Pool in a Docker Container"
-author_profile: true
-layout: single
+lang: en
+locale: en-US
+language_name: English
+translation_key: kb-building-p2pool-in-a-docker-container
 ---
 
 # Introduction and Scope

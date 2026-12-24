@@ -1,7 +1,9 @@
 ---
 title: "Nvidia Quadro M4000 GPU"
-author_profile: true
-layout: single
+lang: en
+locale: en-US
+language_name: English
+translation_key: kb-nvidia-quadro-m4000-gpu
 ---
 
 

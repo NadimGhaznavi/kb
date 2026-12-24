@@ -1,12 +1,12 @@
 ---
 title: "Waffles"
-author_profile: true
-layout: single
+lang: en
+locale: en-US
+language_name: English
+translation_key: kb-waffles
 ---
 
-![Waffles](/img/waffles.png)
-
-# Waffles
+![Waffles]({{ '/img/waffles.png' | relative_url }})
 
 ## Ingredients
 

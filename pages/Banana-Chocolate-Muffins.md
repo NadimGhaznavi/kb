@@ -1,10 +1,12 @@
 ---
 title: "Banana Chocolate Muffins"
-author_profile: true
-layout: single
+lang: en
+locale: en-US
+language_name: English
+translation_key: kb-banana-chocolate-muffins
 ---
 
-![Banana Chocolate Muffins](/img/banana-choc-muffins-01.jpg)
+![Banana Chocolate Muffins]({{ '/img/banana-choc-muffins-01.jpg' | relative_url }})
 
 ---
 
@@ -47,4 +49,4 @@ Bake for 18 to 20 minutes.
 
 ---
 
-![Banana Chocolate Muffins](/img/banana-choc-muffins-02.jpg)
+![Banana Chocolate Muffins]({{ '/img/banana-choc-muffins-02.jpg' | relative_url }})

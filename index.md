@@ -1,56 +1,57 @@
 ---
-title: Knowledge Base
-author_profile: true
+title: "Knowledge Base"
 layout: single
+lang: en
+locale: en-US
+language_name: English
+translation_key: kb-home
+permalink: /
 ---
 
-![Bear and Moose]({% link img/kb.png %})
+I keep the commands, fixes and recipes I come back to here, from rebuilding a K3s server to making waffles.
 
-This site is a personal knowledge base. It contains basic reference material that I use on a day-to-day basis. Some pages are very short, containing only links to external resources. Other pages are in depth articles explaining solutions to problems I have encountered and will otherwise forget if I don't document them.
+[K3s cheatsheet]({{ '/pages/K3s-Cheatsheet.html' | relative_url }}){: .btn}
+[Bash snippets]({{ '/pages/Bash.html' | relative_url }}){: .btn}
+[Testing with uv and nox]({{ '/Testing-with-uv-and-nox.html' | relative_url }}){: .btn}
 
----
+## Browse by topic
+{: #table-of-contents}
 
-## Table of Contents
-{: .no_toc}
+[Software](#misc-software) · [K3s](#k3s) · [Git, GitHub and Jekyll](#git-github-and-jekyll) · [Python](#python) · [JavaScript](#javascript) · [Hardware](#hardware) · [Shell scripting](#shell-scripting-tricks) · [Monero](#monero-xmr) · [Linux](#linux) · [Aquaponics](#aquaponics) · [Recipes](#recipes) · [ESL](#esl-with-carrot) · [RFC 2119](#rfc-2119)
 
-* TOC
-{:toc}
-
----
-
-# Misc. Software
+## Software
+{: #misc-software}
 
 * [Architecture Review Skill]({% link pages/Architecture-Review-Skill.md %}) - Installation and use in ChatGPT and Codex
 * [Common Warehouse Metamodel]({% link pages/Common-Warehouse-Metamodel.md %}) - Modeling
 * [GoatCounter]({% link pages/GoatCounter.md %}) - Page counts
 * [Jenkins]({% link pages/Jenkins.md %}) - Automation server
 * [journalctl]({% link pages/journalctl.md %}) - Linux system log viewer
-* [Mermaid]({% link pages/Mermaid.md %}) - JavaScript diagraming markup
-* [MongoDb]({% link pages/MongoDB.md %}) - MongoDb no SQL semi-structured database
+* [Mermaid]({% link pages/Mermaid.md %}) - Diagrams from text
+* [Mermaid test]({% link pages/Mermaid-Test.md %})
+* [MongoDB]({% link pages/MongoDB.md %}) - Document database
 * [Rasa]({% link pages/Rasa.md %}) - ML and AI development framework
 * [Tilix]({% link pages/Tilix.md %}) - Terminal emulator
 * [TMDB]({% link pages/TMDB.md %}) - The Movie DB API access
 * [VTune]({% link pages/VTune.md %}) - C/C++ code profiler
 * [Linux Sound]({% link pages/Sound.md %}) - Overclocking the speaker volume
 
----
-
-# K3s
+## K3s
 
 * [K3s]({% link pages/K3s.md %}) - Lightweight Kubernetes
 * [K3s Agents]({% link pages/K3s-Agents.md %})
-* [K3s Cheatsheet]({% link pages/K3s.md %})
+* [K3s Cheatsheet]({% link pages/K3s-Cheatsheet.md %})
 
-## K8
+### Kubernetes
+{: #k8}
 
 * [K8]({% link pages/Kubernetes.md %}) - Container orchestration
 * [Ceph]({% link pages/ceph.md %}) - Distributed Software Storage Solution
 * [Docker]({% link pages/Docker.md %}) - Container management
 * [Kubernetes Dashboard](https://github.com/kubernetes/dashboard?tab=readme-ov-file#installation)
 
----
-
-# Git, GitHub and Jekyll
+## Git, GitHub and Jekyll
+{: #git-github-and-jekyll}
 
 * [Jekyll]({% link pages/Jekyll.md %}) - Static site generator
 * [GitHub]({% link pages/GitHub.md %}) - All things GitHub
@@ -62,9 +63,7 @@ This site is a personal knowledge base. It contains basic reference material tha
 * [reStructuredText]({% link pages/reStructuredText.md %})
 * [Sphinx]({% link pages/Sphinx.md %}) - Documentation generator
 
----
-
-# Python
+## Python
 
 * [Asciimatics]({% link pages/Asciimatics.md %}) - Console based UI library
 * [Advanced Python UI Frameworks Based on the Console]({% link pages/Advanced-Python-UI-Frameworks-Based-on-the-Console.md %})
@@ -82,49 +81,47 @@ This site is a personal knowledge base. It contains basic reference material tha
 * [Python-sqlite3]({% link pages/Python-sqlite3.md %}) - Python's SQLite module
 * [Qt: PySide6]({% link pages/PythonQt.md %})
 * [Simplistic Decorator Pattern in Python]({% link pages/Simplistic-Decorator-Pattern-in-Python.md %})
+* [Simplistic Factory Pattern in Python]({% link pages/Simplistic-Factory-Pattern-in-Python.md %})
 * [Testing with uv and nox]({% link Testing-with-uv-and-nox.md %})
-* [Textual]({% link pages/Textual.md %}) - AWESOME RAD TUI Framework
+* [Textual]({% link pages/Textual.md %}) - Terminal UI framework
 * [Unit Testing With Python]({% link pages/Unit-Testing-With-Python.md %})
 * [Urwid]({% link pages/Urwid.md %}) - Console based UI library
 * [ZeroMQ]({% link pages/ZeroMQ.md %}) - Rich MQ-Style messaging framework
+* [ZODB]({% link pages/ZODB-‐-Zope-Object-Database.md %})
+* [ZEO]({% link pages/ZEO-‐-Single‐server-client‐server-database-server-for-ZODB.md %})
 
----
-
-# JavaScript
+## JavaScript
 
 * [ApexCharts]({% link pages/Apex-Charts.md %}) - Plots with a Javascript API
 * [Plotly]({% link pages/Plotly.md %}) - More plots with a Javascript API
 
----
-
-# Hardware
+## Hardware
 
 * [Lexmark Printer Configuration]({% link pages/Lexmark-3224-DW-Printer.md %})
 * [General TekSavvy Information]({% link pages/General-TekSavvy-Information.md %})
 * [HP z440 Workstation]({% link pages/HP-z440-Workstation.md %})
 * [Nvidia Quadro M4000 GPU]({% link pages/Nvidia-Quadro-M4000-GPU.md %})
 
----
+## Shell Scripting Tricks
 
-# Shell Scripting Tricks
 * [Replace a Space with a Hyphen for All Files in a Directory]({% link pages/Replace-a-Space-with-a-Hyphen-for-All-Files-in-a-Directory.md %})
 
----
-
-# Monero XMR
+## Monero XMR
 
 * [Building a Monero XMR Mining Rig]({% link pages/Building-A-XMR-Mining-Rig.md %})
 * [Cryptocurrency Glossary]({% link pages/Cryptocurrency-Glossary.md %})
 * [CryptoNote]({% link pages/CryptoNote.md %}) - Monero XMR transaction privacy
 * [Haveno]({% link pages/Haveno.md %}) - A decentralized exchange platform based on Monero XMR
 * [monerod]({% link pages/Monero-Blockchain-Daemon.md %}) - Monero Blockchain Daemon
+* [Building Monerod from source]({% link pages/Building-Monerod-from-Source.md %})
 * [P2Pool]({% link pages/P2Pool.md %}) - Decentralized Pool Mining for Monero
+* [Building P2Pool from source]({% link pages/Building-P2Pool-from-Source.md %})
+* [Building P2Pool in Docker]({% link pages/Building-P2Pool-in-a-Docker-Container.md %})
 * [RandomX]({% link pages/RandomX.md %}) - Monero XMR's proof-of-work algorithm
 * [XMRig]({% link pages/XMRig.md %}) - Monero XMR mining software
+* [Building XMRig from source]({% link pages/Building-XMRig-from-Source.md %})
 
----
-
-# Linux
+## Linux
 
 * [Bash snippets]({% link pages/Bash.md %})
 * [gddy - GoDaddy CLI Tool]({% link pages/godaddy-cli.md %})
@@ -132,7 +129,7 @@ This site is a personal knowledge base. It contains basic reference material tha
 * [FreeIPA Software]({% link pages/FreeIPA.md %})
   * [Kerberos]({% link pages/Kerberos.md %})
 
-## HOWTO
+### HOWTO
 
 * [HOWTO Create a Container Running XMRig]({% link pages/Deploy-xmrig-on-a-container.md %})
 * [HOWTO Enable and Disable the OS GUI]({% link pages/Howto-Enable-And-Disable-The-OS-GUI.md %})
@@ -143,30 +140,20 @@ This site is a personal knowledge base. It contains basic reference material tha
 * [HOWTO Enable Huge Page Support in Grub]({% link pages/Enabling-Huge-Page-Support-in-Grub.md %})
 * [HOWTO Configure Port Forwarding on your Router (upnpc)]({% link pages/upnpc.md %})
 
----
-
-# Aquaponics
+## Aquaponics
 
 * Everything [Aquaponics]({% link pages/Aquaponics.md %})
 
----
-
-# Recipes
+## Recipes
 
 * [Banana Chocolate Muffins]({% link pages/Banana-Chocolate-Muffins.md %})
 * [Chocolate Chocolate Chip Cookies]({% link pages/Chocolate-Chololate-Cookies.md %})
 * [Waffles]({% link pages/Waffles.md %})
 
----
-
-# ESL with Carrot
+## ESL with Carrot
 
 * [Carrot Cheatsheet]({% link pages/Carrot-Cheatsheet.md %})
 
----
-
-# RFC 2119
+## RFC 2119
 
 * [Key words for use in RFCs to Indicate Requirement Levels](https://datatracker.ietf.org/doc/html/rfc2119)
-
-

@@ -1,7 +1,9 @@
 ---
 title: "Howto Create a Persistent Linux Swap File"
-author_profile: true
-layout: single
+lang: en
+locale: en-US
+language_name: English
+translation_key: kb-howto-create-a-persistent-linux-swap-file
 ---
 
 Check your current swap configuration:

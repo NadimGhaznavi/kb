@@ -1,7 +1,9 @@
 ---
 title: "Advanced Python UI Frameworks Based on the Console"
-author_profile: true
-layout: single
+lang: en
+locale: en-US
+language_name: English
+translation_key: kb-advanced-python-ui-frameworks-based-on-the-console
 ---
 
 # Introduction and Scope

@@ -1,7 +1,9 @@
 ---
 title: "Building A XMR Mining Rig"
-author_profile: true
-layout: single
+lang: en
+locale: en-US
+language_name: English
+translation_key: kb-building-a-xmr-mining-rig
 ---
 
 # Hardware Specs

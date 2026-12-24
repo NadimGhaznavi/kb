@@ -1,16 +1,18 @@
 ---
 title: "Hydra - Job Scheduling and Configuration Management"
-author_profile: true
-layout: single
+lang: en
+locale: en-US
+language_name: English
+translation_key: kb-hydra
 ---
 
-![Hydra Logo](/img/hydra.svg)
+![Hydra Logo]({{ '/img/hydra.svg' | relative_url }})
 
 ---
 
 # Hydra-Zen
 
-![Hydra-Zen Logo](/img/hydra-zen.png)
+![Hydra-Zen Logo]({{ '/img/hydra-zen.png' | relative_url }})
 
 * [Hydra-Zen](https://github.com/mit-ll-responsible-ai/hydra-zen?tab=readme-ov-file)
 

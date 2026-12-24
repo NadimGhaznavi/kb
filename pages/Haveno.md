@@ -1,10 +1,12 @@
 ---
 title: "Haveno"
-author_profile: true
-layout: single
+lang: en
+locale: en-US
+language_name: English
+translation_key: kb-haveno
 ---
 
-![Haveno Logo](/NadimGhaznavi/kb/blob/main/img/haveno_logo_landscape.svg)
+![Haveno Logo]({{ '/img/haveno_logo_landscape.svg' | relative_url }})
 
 # Links
 

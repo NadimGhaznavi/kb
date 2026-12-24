@@ -1,7 +1,9 @@
 ---
 title: "Keep a Changelog"
-author_profile: true
-layout: single
+lang: en
+locale: en-US
+language_name: English
+translation_key: kb-keeping-a-changelog
 date: 2024-07-06
 ---
 

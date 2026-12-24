@@ -1,7 +1,9 @@
 ---
 title: "Aquaponics"
-author_profile: true
-layout: single
+lang: en
+locale: en-US
+language_name: English
+translation_key: kb-aquaponics
 ---
 
 # Mini Cleanup Crews
@@ -21,7 +23,7 @@ layout: single
 
 From [Radial Flow Settler for Aquaponics Systems](https://www.youtube.com/watch?v=sBCC9tMsleY) by [Rob Bob](https://www.youtube.com/@RobsAquaponics). Long story short; radial flow filters work better and are simpler.
 
-![Radial Flow and Swirl Filters](/img/aquaponics_filters.png)
+![Radial Flow and Swirl Filters]({{ '/img/aquaponics_filters.png' | relative_url }})
 
 
 ---
@@ -30,7 +32,7 @@ From [Radial Flow Settler for Aquaponics Systems](https://www.youtube.com/watch?
 
 Bell Siphon.
 
-![Bell Siphon](/img/aquaponics_bell-siphon.png)
+![Bell Siphon]({{ '/img/aquaponics_bell-siphon.png' | relative_url }})
 
 ---
 
@@ -46,7 +48,7 @@ You need to add *chelated iron* to your water as it's one essential element that
 
 # Construction Tips
 
-![Cutting Plastic with a Soldering Iron](/img/aquaponics-cutting-plastic.png)
+![Cutting Plastic with a Soldering Iron]({{ '/img/aquaponics-cutting-plastic.png' | relative_url }})
 
 - If you're using disposable plastic drinking containers, use a soldering gun to *cut* the plastic to have controlled, perfect *cuts*!
 

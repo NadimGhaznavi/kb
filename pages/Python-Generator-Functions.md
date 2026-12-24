@@ -1,7 +1,9 @@
 ---
 title: "Python Generator Functions"
-author_profile: true
-layout: single
+lang: en
+locale: en-US
+language_name: English
+translation_key: kb-python-generator-functions
 ---
 
 # Introduction and Scope

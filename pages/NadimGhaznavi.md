@@ -1,7 +1,9 @@
 ---
 title: "NadimGhaznavi"
-author_profile: true
-layout: single
+lang: en
+locale: en-US
+language_name: English
+translation_key: kb-nadimghaznavi
 ---
 
 The following command can be used to list all installed files for a specific package on a Debian-based system:

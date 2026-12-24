@@ -1,7 +1,9 @@
 ---
 title: "Simplistic Factory Pattern in Python"
-author_profile: true
-layout: single
+lang: en
+locale: en-US
+language_name: English
+translation_key: kb-simplistic-factory-pattern-in-python
 ---
 
 In this snippet, ModelFactory is our factory class that creates different machine-learning models based on the input model_type. This way, the code calling the factory doesn’t need to know about the specific model classes, making it more readable and extendable.

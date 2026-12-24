@@ -1,7 +1,9 @@
 ---
 title: "Building XMRig from Source"
-author_profile: true
-layout: single
+lang: en
+locale: en-US
+language_name: English
+translation_key: kb-building-xmrig-from-source
 ---
 
 # Introduction

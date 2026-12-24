@@ -1,7 +1,9 @@
 ---
 title: "Howto Disable Suspend and Hibernate"
-author_profile: true
-layout: single
+lang: en
+locale: en-US
+language_name: English
+translation_key: kb-howto-disable-suspend-and-hibernate
 ---
 
 Edit the `/etc/systemnd/sleep.conf` file as shown below:

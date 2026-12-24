@@ -1,7 +1,9 @@
 ---
 title: "ZEO ‐ Single‐server client‐server database server for ZODB"
-author_profile: true
-layout: single
+lang: en
+locale: en-US
+language_name: English
+translation_key: kb-zeo-single-server-client-server-database-server-for-zodb
 ---
 
 # Client test
