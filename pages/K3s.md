@@ -25,7 +25,8 @@ For worker install, scheduling checks, disk pressure and removal, use the
 - Reserve these addresses in DHCP; Islands' reservation is unconfirmed.
 - API: any healthy host's FQDN, port `6443`; no VIP.
 - SELinux/firewalld enabled. Traefik, ServiceLB and local-storage disabled.
-- FreeIPA retains 80/443. No default PVC provisioner; keep application data off the small root disks.
+- FreeIPA retains port 80 and host-specific 443. BMCyber owns the floating gateway on 443 and probes loopback 9443. Check the fixed IPv4 and current IPv6 bindings before restarting Apache.
+- No default PVC provisioner. Keep application data off the small root disks.
 
 ## Health Check
 
@@ -53,6 +54,42 @@ sudo ipa-healthcheck --source ipahealthcheck.ipa.topology --failures-only
 
 Replication/topology results: `[]`. Use the root-only local kubeconfig;
 IPA membership does not grant Kubernetes RBAC.
+
+## Verify tunnel endpoints before maintenance
+
+After moving a VIP or starting K3s, compare each node's InternalIP,
+Flannel public IP and local VXLAN source with the fixed address above.
+On each server and worker check the local link and remote forwarding entries.
+
+```bash
+ip -4 -o address show
+ip -d link show flannel.1
+bridge fdb show dev flannel.1
+```
+
+From an authorized client check the annotations.
+
+```bash
+kubectl --context lab-islands get nodes -o json | python3 -c '
+import json,sys
+for node in json.load(sys.stdin)["items"]:
+    meta=node["metadata"]
+    ip,=[item["address"] for item in node["status"]["addresses"] if item["type"]=="InternalIP"]
+    tunnel=meta["annotations"]["flannel.alpha.coreos.com/public-ip"]
+    print(meta["name"], ip, tunnel)
+    if ip!=tunnel or ip in ("192.168.0.10","192.168.0.50"):
+        raise SystemExit("Unexpected VXLAN endpoint")'
+```
+
+Each five-node member should have four fixed remote peers. A correct
+InternalIP alone did not prevent Paris from choosing the Galera VIP.
+Keep UDP 8472 limited to fixed peers. Preserve the separate BMOps
+pre-start check and the pre-NAT guard when rebuilding. Check that the
+kernel marks any owned floating addresses deprecated before starting
+K3s. Keepalived accepted preferred_lft 0 but a new IPv4 owner still
+needed correction. Exclude both VIPs from SSSD host registration.
+Require one gateway and one database owner and check their DNS names.
+See the [BMOps incident and recovery](https://github.com/NadimGhaznavi/bmops/blob/v0.2.4/docs/k3s-flannel.md).
 
 ## Server Install / Rebuild
 

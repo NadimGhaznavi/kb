@@ -232,7 +232,10 @@ workers in the final argument list. First worker: `neuromancer`; after both
 joins: `neuromancer wintermute`. It selects nodes through the scheduler,
 not `spec.nodeName`, so a tainted/cordoned worker will not give a false pass.
 It creates only temporary non-root BusyBox pods, one Service, and a namespace
-which it deletes on exit.
+which it deletes on exit. For all five nodes pass
+`paris kermit neuromancer wintermute`. Islands is already included.
+The direct HTTP matrix runs before DNS and Service checks so a failed
+lookup cannot hide a tunnel failure.
 
 ```bash
 bash -s -- neuromancer wintermute <<'PROBE'
@@ -241,8 +244,12 @@ nodes=(islands "$@")
 test "${#nodes[@]}" -ge 2
 k() { k3s kubectl --request-timeout=20s "$@"; }
 ns=k3s-agent-check-$(date -u +%Y%m%d%H%M%S)
-k create namespace "$ns"
-trap 'k delete namespace "$ns" --wait=false' EXIT
+uid=$(k create namespace "$ns" -o jsonpath='{.metadata.uid}')
+cleanup_probe() {
+  [[ -n "$uid" && $(k get namespace "$ns" -o jsonpath='{.metadata.uid}') == "$uid" ]] || return 1
+  k delete namespace "$ns" --wait=false
+}
+trap cleanup_probe EXIT
 for node in "${nodes[@]}"; do
   k -n "$ns" apply -f - <<EOF
 apiVersion: v1
@@ -276,6 +283,13 @@ k3s kubectl -n "$ns" wait --for=condition=Ready pod --all --timeout=180s || {
   k -n "$ns" get events --sort-by=.lastTimestamp
   exit 1
 }
+for from in "${nodes[@]}"; do
+  for to in "${nodes[@]}"; do
+    ip=$(k -n "$ns" get pod "$to" -o jsonpath='{.status.podIP}')
+    test "$(k -n "$ns" exec "$from" -- wget -qO- -T 5 "http://$ip:8080/")" = "$to"
+  done
+  echo "$from: direct pod HTTP passed"
+done
 k -n "$ns" expose pod islands --name=probe --port=8080 --target-port=8080
 for i in $(seq 1 20); do
   ep=$(k -n "$ns" get endpointslice -l kubernetes.io/service-name=probe -o jsonpath='{.items[*].endpoints[*].conditions.ready}')
@@ -287,21 +301,29 @@ for from in "${nodes[@]}"; do
   k -n "$ns" exec "$from" -- nslookup kubernetes.default.svc.cluster.local
   k -n "$ns" exec "$from" -- nslookup islands.lab.osoyalce.com
   k -n "$ns" exec "$from" -- sh -ec 'for i in 1 2 3 4 5; do result=$(wget -qO- -T 3 http://probe:8080/ 2>/dev/null) && [ "$result" = islands ] && exit 0; sleep 1; done; exit 1'
-  for to in "${nodes[@]}"; do
-    ip=$(k -n "$ns" get pod "$to" -o jsonpath='{.status.podIP}')
-    test "$(k -n "$ns" exec "$from" -- wget -qO- -T 5 "http://$ip:8080/")" = "$to"
-  done
   echo "$from: Kubernetes DNS, IPA DNS, ClusterIP and all pod HTTP paths passed"
 done
 k -n "$ns" get pods -o wide
 PROBE
 ```
 
-Pass: one success line per node, matching hostnames over every pod IP in both
+Pass: two success lines per node, matching hostnames over every pod IP in both
 directions, Kubernetes Service DNS `10.43.0.1`, IPA DNS for Islands
 `192.168.0.122`, and an HTTP response through the probe Service. EndpointSlice
 publication and kube-proxy programming are asynchronous; the probe briefly
 retries the Service even after the endpoint is ready.
+
+### When only DNS fails
+
+Use the [server checks]({% link pages/K3s.md %}) for the direct paths.
+If 25 direct HTTP checks pass, compare DNS through the Service and each
+ready DNS endpoint. Use both TCP and UDP for the Kubernetes and Islands
+names from every node. Five repetitions on the five-node lab with three
+replicas give 400 results. BMSandbox's `dns-check` runs this matrix.
+One Ready replica on Kermit answered TCP but lacked its UDP listener.
+Inspect the affected network namespace and disruption allowance before
+replacing a replica. Retain working Service discovery. Repeat the complete
+matrix and ClusterIP checks after recovery.
 
 ## Enrollment record — 12 December 2026
 

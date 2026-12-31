@@ -26,10 +26,53 @@ sudo k3s kubectl -n bmsmtp get daemonsets,pods -o wide
 
 ## List pods across all namespaces
 
+On a workstation with cluster access, check the current context first.
+On a K3s server, replace `kubectl` with `sudo k3s kubectl`.
+
 ```sh
-sudo kubectl get pods -A -o wide
+kubectl config current-context
+kubectl get pods -A --field-selector=status.phase=Running
 ```
 
-Each row represents one pod, which can contain several containers. Check `STATUS`
-for its state and `NODE` for its assigned machine. The list includes pods that
-are pending or completed as well as running pods.
+`-A` includes every namespace. A pod in the `Running` phase can still have
+containers that are starting or restarting. Check the `READY` column to
+see how many containers are ready.
+
+### Find pods by node
+
+Show all pods, including pending and completed ones, with their IP addresses
+and nodes. The second command groups the rows by node.
+
+```sh
+kubectl get pods -A -o wide
+kubectl get pods -A -o wide --sort-by=.spec.nodeName
+```
+
+List the nodes, then filter for running pods on a single worker. Replace
+`wintermute` with the exact node name you want.
+
+```sh
+kubectl get nodes -o wide
+kubectl get pods -A -o wide --field-selector=spec.nodeName=wintermute,status.phase=Running
+```
+
+### Find pods by namespace
+
+```sh
+kubectl get namespaces
+kubectl get pods -n bmops
+kubectl get pods -n bmops-iam
+kubectl get pods -n reccity-dev
+```
+
+### Watch pod changes
+
+Use the first command for a snapshot or the second for live updates.
+Press **Ctrl+C** to stop watching.
+
+```sh
+kubectl get pods -A
+kubectl get pods -A -w
+```
+
+[Knowledge base index]({{ '/' | relative_url }})
