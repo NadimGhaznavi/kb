@@ -10,7 +10,7 @@ permalink: /
 
 I keep the commands, fixes and recipes I come back to here, from rebuilding a K3s server to making waffles.
 
-[K3s cheatsheet]({{ '/pages/K3s-Cheatsheet.html' | relative_url }}){: .btn}
+[K3s cheatsheet]({% link pages/K3s-Cheatsheet.md %}){: .btn}
 [Bash snippets]({{ '/pages/Bash.html' | relative_url }}){: .btn}
 [Testing with uv and nox]({{ '/Testing-with-uv-and-nox.html' | relative_url }}){: .btn}
 

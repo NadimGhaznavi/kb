@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Operators can find running pods by node or namespace, watch pod changes and distinguish tunnel, Service and DNS failures during K3s maintenance. The knowledge base now uses the Bear & Moose theme. The homepage links directly to common guides and groups the full collection by topic.
 
+### Fixed
+
+- Point the homepage K3s button to the same cheatsheet as the topic list so it follows the generated permalink.
+
 ### Changed
 
 - Expand the K3s cheatsheet with pod filters, node sorting and live updates. Explain how to check container readiness.
