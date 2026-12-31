@@ -6,6 +6,27 @@ language_name: English
 translation_key: kb-aquaponics
 ---
 
+# Treating Tap Water
+
+- **Free chlorine:** dissipates when water is left standing or aerated.
+- **Monochloramine (NH₂Cl):** chlorine combined with ammonia. Hamilton's Woodward water system uses it for longer-lasting disinfection. Leaving water out for 24–48 hours does **not** reliably remove it.
+
+Remove both disinfectants before adding water to an aquaponics system.
+
+1. Measure the required top-up water into a separate container.
+2. Treat it with a conditioner explicitly rated for chloramine and safe for food fish and edible plants. Follow the product's dosage and contact-time instructions. Alternatively, use a carbon filter rated for chloramine at its specified flow rate.
+3. Check **total chlorine** (not just free chlorine) and confirm no detectable residual. Check ammonia too, as chloramine treatment can release it.
+4. Once the water is safe and at a suitable temperature, add it to the system. Repeat for every top-up.
+
+References:
+
+- [Hamilton drinking water report (2025), p. 7](https://www.hamilton.ca/sites/default/files/2026-02/waterdistribution-drinking-water-systems-annual-water-quality-report-2025.pdf#page=7)
+- [CDC: Chlorine and chloramine](https://www.cdc.gov/drinking-water/about/about-water-disinfection-with-chlorine-and-chloramine.html)
+- [Oklahoma State University: Aquaponics](https://extension.okstate.edu/fact-sheets/aquaponics)
+- [Pinellas County: Chloramine removal](https://pinellas.gov/frequently-asked-questions-about-chloramines)
+
+---
+
 # Mini Cleanup Crews
 
 * [Amphipods](https://en.wikipedia.org/wiki/Amphipoda)
