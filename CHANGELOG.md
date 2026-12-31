@@ -17,6 +17,7 @@ Operators can find running pods by node or namespace, watch pod changes and dist
 
 ### Changed
 
+- Rename the sidebar link from “My Website” to “Bear & Moose” and keep its destination unchanged.
 - Expand the K3s cheatsheet with pod filters, node sorting and live updates. Explain how to check container readiness.
 - Check fixed Flannel peers and VIP ownership, document the split listener and run direct HTTP probes before DNS in the worker guide.
 
