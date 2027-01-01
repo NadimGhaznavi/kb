@@ -25,6 +25,50 @@ References:
 - [Oklahoma State University: Aquaponics](https://extension.okstate.edu/fact-sheets/aquaponics)
 - [Pinellas County: Chloramine removal](https://pinellas.gov/frequently-asked-questions-about-chloramines)
 
+## DIY Gravity Chloramine Filter
+
+A low-cost design for treating top-up water without a pump, pressurized filter housing or plumbing changes. **This is an untested prototype, not a certified water filter.** Never connect the outlet directly to the fish tank.
+
+![DIY gravity chloramine filter: open vessel, catalytic carbon bed, retaining mesh, flow control and separate collection bucket]({{ '/img/aquaponics_chloramine-gravity.svg' | relative_url }})
+
+### Materials
+
+| Item | Notes |
+| --- | --- |
+| Tall food-grade plastic bottle/jug | Reuse a clean 1–2 L container; never reuse one that held chemicals. |
+| Chloramine-rated granular catalytic activated carbon | Buy a small refill bag documented as suitable for potable water. Do not substitute ordinary aquarium carbon, charcoal or metal-containing media. |
+| Food-contact-safe fine mesh/filter pads | Retain the media and spread incoming water. |
+| Outlet fitting, food-safe tubing and pinch clamp | Fit the outlet at the bottom; meter the discharge. |
+| Stable stand and clean collection bucket | Reuse what you have. Leave an air gap above the bucket rim. |
+| Ultra-low-range total chlorine tester and ammonia test | Reuse or borrow suitable tests if available; ordinary pool strips are not sufficiently sensitive. |
+
+The main new filter expense is the carbon. A [small AquaFX chloramine-removal refill](https://aquariumdepot.ca/products/aquafx-chloramine-blaster-carbon-0-7-lb) was listed at approximately C$22 for 0.7 lb; confirm price and potable-water suitability of the media before buying. A [Hanna HI761 total chlorine checker](https://aquariumdepot.ca/products/hanna-checker-ultra-low-range-total-chlorine-colorimeter-hi761) was listed at approximately C$66 (January 2027); it includes six tests. [HI761-25 reagent refills](https://aquariumdepot.ca/collections/aquarium-minor-trace-element-test-kits/products/hanna-checker-ultra-low-range-total-chlorine-reagent-25-tests-hi761-25) and ammonia testing are additional. Reusing the vessel, stand and tubing avoids buying a C$50 filter housing. Prices exclude taxes, delivery and any missing fittings.
+
+### Build and operate
+
+1. Mount an open bottle in a stable support above a clean bucket. Fit the outlet and fine retaining mesh. Never seal or pressurize the vessel.
+2. Rinse the catalytic carbon according to the supplier's instructions until rinse water is clear. Fill an even, deep bed and place mesh above it to distribute water. Keep the bed submerged during filtration and prevent bypass around the media.
+3. Pour cold tap water into the open top. Adjust the outlet clamp and measure the flow using a measuring cup and timer. Keep the outlet above the bucket rim.
+4. Use the media supplier's guidance to select a contact time. **Empty-bed contact time (min) = carbon bed volume (L) ÷ flow (L/min)**. For example, a 0.5 L bed at 0.05 L/min gives 10 minutes of nominal contact time (250 mL in five minutes). This is an illustrative commissioning setting, **not** a validated chloramine-removal rate. If necessary, use a deeper bed or slower flow and retest.
+5. Start with a small batch and verify repeatability, including after idle periods. Test every batch and record flow, treated litres, total chlorine and ammonia. Replace media if chlorine breaks through or at the supplier's limit, whichever comes first. Maintain the assembly per the media instructions; don't store stagnant water in it.
+
+### Verify each batch
+
+![Batch verification: collect filtered water, check total chlorine, ammonia, temperature and pH; hold and retest any failed or uncertain batch]({{ '/img/aquaponics_chloramine-batch-test.svg' | relative_url }})
+
+- Test **total chlorine** with a sufficiently sensitive method. A non-detect is not absolute zero; a potable-water filter's reduction percentage alone does not demonstrate fish safety. Test untreated tap water when commissioning; the HI761's range is only 0–0.5 mg/L, so use an appropriate higher-range method for untreated water.
+- Check ammonia: breaking down chloramine can release ammonia. Check pH and temperature. If a batch fails or results are uncertain, **do not add it**; correct treatment and retest. An appropriate chloramine conditioner specifically suitable for food fish and edible plants is a fallback; follow its instructions and check ammonia.
+- Never use the fish themselves to test an experimental filter.
+
+For occasional small top-ups, batch treatment in a reused bucket using an appropriate chloramine conditioner is the lowest-cost non-filter option. The gravity filter is an alternative if avoiding recurring conditioner use is important; establish its actual performance and running costs by testing.
+
+References:
+
+- [Pinellas County: What fish owners need to know about chloramines](https://pinellas.gov/what-fish-owners-need-to-know-about-chloramines/)
+- [Calgon Carbon: CENTAUR catalytic activated carbon](https://www.calgoncarbon.com/products/centaur/)
+- [AquaFX: Chloramine Blaster refill media](https://www.aquariumwaterfilters.com/chloramine-blaster-carbon-p.f-mb-cc-lb.htm)
+- [Hanna: HI761 total chlorine checker](https://hannacan.com/product/total-chlorine-ultra-low-range-checker-hc-hi761/)
+
 ---
 
 # Mini Cleanup Crews
